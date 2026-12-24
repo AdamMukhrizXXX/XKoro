@@ -1,8 +1,12 @@
-export type Language = "ms" | "en";
+export type Language = "ms" | "en" | "id" | "zh" | "ko" | "ja";
 
 export const languageLabels: Record<Language, string> = {
   ms: "Bahasa Melayu",
   en: "English",
+  id: "Bahasa Indonesia",
+  zh: "中文",
+  ko: "한국어",
+  ja: "日本語",
 };
 
 type Copy = {
@@ -25,7 +29,7 @@ type Copy = {
   title: string;
 };
 
-const copy: Record<Language, Copy> = {
+const copy: Partial<Record<Language, Copy>> = {
   ms: {
     newChat: "Perbualan baharu",
     search: "Cari perbualan",
@@ -67,10 +71,11 @@ const copy: Record<Language, Copy> = {
 };
 
 export function t(language: Language): Copy {
-  return copy[language];
+  return copy[language] ?? copy.en!;
 }
 
 export function getSavedLanguage(): Language {
   if (typeof window === "undefined") return "ms";
-  return window.localStorage.getItem("xkoro-language") === "en" ? "en" : "ms";
+  const saved = window.localStorage.getItem("xkoro-language");
+  return saved && saved in languageLabels ? (saved as Language) : "ms";
 }

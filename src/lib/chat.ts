@@ -1,8 +1,9 @@
 import { supabase } from "./supabase";
+import type { Language } from "./i18n";
 
 export type StreamEvent =
   | { type: "start"; model: string; mode: string; sub_mode: string; effort?: string; skills: string[] }
-  | { type: "phase"; phase: "agents" | "synthesize" }
+  | { type: "phase"; phase: "agents" | "web_search" | "synthesize" }
   | { type: "plan"; brief: string; steps: string[] }
   | { type: "agent"; id: string; status: "running" | "done" | "error"; output?: string }
   | { type: "reasoning"; delta: string }
@@ -19,6 +20,7 @@ export type SendInput = {
   effort?: "low" | "high" | "max";
   skills: string[];
   preview?: boolean;
+  language?: Language;
   signal?: AbortSignal;
 };
 
@@ -59,6 +61,7 @@ export async function streamChat(input: SendInput, onEvent: (e: StreamEvent) => 
       reasoning_effort: input.effort,
       skills: input.skills,
       preview: input.preview,
+      language: input.language,
       visitor: visitorContext(),
     }),
   });

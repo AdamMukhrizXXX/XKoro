@@ -52,6 +52,7 @@ type Body = {
   reasoning_effort?: "low" | "high" | "max";
   skills?: string[];
   preview?: boolean;
+  language?: string;
   visitor?: Record<string, string>;
 };
 
@@ -172,7 +173,9 @@ function buildSystem(b: Body, profile: { display_name?: string; master_prompt?: 
     `Saiz skrin: ${v.screen ?? "-"}`,
     `Dari laman: ${v.referrer || "terus"}`,
   ].join("\n");
-  const parts = [MASTER, `## Konteks pelawat (jangan papar semula, guna untuk menyesuaikan jawapan)\nNama pengguna: ${profile.display_name ?? "pengguna"}\n${ctx}`];
+  const languageNames: Record<string, string> = { ms: "Bahasa Melayu", en: "English", id: "Bahasa Indonesia", zh: "中文", ko: "한국어", ja: "日本語" };
+  const responseLanguage = languageNames[b.language ?? ""] ?? languageNames[v.language?.slice(0, 2) ?? ""] ?? "bahasa pengguna";
+  const parts = [MASTER, `## Bahasa jawapan\nBalas 100% dalam ${responseLanguage}. Semua heading, UI copy contoh, penerangan dan komen kod yang boleh dibaca pengguna mesti menggunakan bahasa ini. Jangan campur bahasa kecuali nama API, sintaks kod atau istilah teknikal yang wajib.`, `## Konteks pelawat (jangan papar semula, guna untuk menyesuaikan jawapan)\nNama pengguna: ${profile.display_name ?? "pengguna"}\n${ctx}`];
   if (profile.master_prompt?.trim()) parts.push(`## Prompt master pengguna (arahan tetap daripada ${profile.display_name ?? "pengguna"} — patuhi)\n${profile.master_prompt.trim()}`);
   if (b.mode === "pro") {
     parts.push(
@@ -326,6 +329,7 @@ async function handle(req: Request, userClient: SupabaseClient, userId: string):
         if (mode === "pro") {
           sse(ctrl, { type: "phase", phase: "agents" });
           await runAgents(last.content, b.messages.slice(-6), (e) => sse(ctrl, e), skills);
+          if (model === GLM) sse(ctrl, { type: "phase", phase: "web_search" });
           sse(ctrl, { type: "phase", phase: "synthesize" });
         } else {
           sse(ctrl, { type: "plan", brief: "Faham permintaan dan susun jawapan.", steps: sub === "thinking" ? ["Fahami konteks", "Fikir secara mendalam", "Susun jawapan", "Semak dan hantar"] : ["Fahami soalan", "Susun jawapan", "Hantar"] });
@@ -340,6 +344,10 @@ async function handle(req: Request, userClient: SupabaseClient, userId: string):
           messages: [{ role: "system", content: system }, ...b.messages.slice(-24).map((m) => ({ role: m.role, content: String(m.content).slice(0, 12000) }))],
           reasoning: model === GLM ? { effort } : sub === "thinking" ? { enabled: true, max_tokens: mode === "pro" ? 600 : 800 } : { enabled: false },
         };
+        if (mode === "pro" && model === GLM) {
+          payload.tools = [{ type: "openrouter:web_search", parameters: { max_results: 5, max_uses: 3 } }];
+          payload.max_tool_calls = 3;
+        }
         const res = await orCall(payload, AbortSignal.timeout(120000));
         await pipeStream(res, ctrl, (u, f) => {
           usage = u;

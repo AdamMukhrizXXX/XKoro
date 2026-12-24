@@ -11,6 +11,7 @@ import MessageItem from "./Message";
 import Welcome from "./Welcome";
 import PreviewPanel from "./PreviewPanel";
 import RobotBackdrop from "./RobotBackdrop";
+import type { Language } from "../lib/i18n";
 
 type Props = {
   session: Session;
@@ -19,6 +20,7 @@ type Props = {
   onSidebarOpen: () => void;
   onChatCreated: (c: Chat) => void;
   onChatUpdated: (c: Chat) => void;
+  language?: Language;
 };
 
 type Live = {
@@ -27,7 +29,7 @@ type Live = {
   agents: AgentState[];
   steps: string[];
   brief: string;
-  phase: "starting" | "agents" | "synthesize" | "writing";
+  phase: "starting" | "agents" | "web_search" | "synthesize" | "writing";
   startedAt: number;
 };
 
@@ -44,7 +46,7 @@ function settingsFrom(c: Chat | null): RunSettings {
   };
 }
 
-export default function ChatView({ session, chat, profile, onSidebarOpen, onChatCreated, onChatUpdated }: Props) {
+export default function ChatView({ session, chat, profile, onSidebarOpen, onChatCreated, onChatUpdated, language = "ms" }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState("");
@@ -185,6 +187,7 @@ export default function ChatView({ session, chat, profile, onSidebarOpen, onChat
             effort: activeModel(settings).includes("glm") ? settings.effort : undefined,
             skills: settings.mode === "pro" ? settings.skills : [],
             preview: settings.mode === "pro" && settings.previewEnabled,
+            language,
             signal: abort.current.signal,
           },
           (e: StreamEvent) => {
@@ -323,7 +326,7 @@ export default function ChatView({ session, chat, profile, onSidebarOpen, onChat
                       ))}
                     </ol>
                     <p className="mt-2 text-xs text-mist-500">
-                      {live.phase === "agents" ? "10 agen sedang bekerja secara selari…" : live.phase === "synthesize" ? "Jurutera utama menggabungkan hasil…" : live.phase === "writing" ? "Menulis jawapan akhir…" : "Bermula…"}
+                      {live.phase === "agents" ? "10 agen sedang bekerja secara selari…" : live.phase === "web_search" ? "GLM sedang mencari maklumat web terkini…" : live.phase === "synthesize" ? "Jurutera utama menggabungkan hasil…" : live.phase === "writing" ? "Menulis jawapan akhir…" : "Bermula…"}
                     </p>
                   </div>
                 )}
@@ -353,14 +356,15 @@ export default function ChatView({ session, chat, profile, onSidebarOpen, onChat
         )}
       </div>
 
-      <Composer
+        <Composer
         value={input}
         onChange={setInput}
         onSend={() => send(input)}
         busy={!!live}
         onStop={() => abort.current?.abort()}
         settings={settings}
-        onSettings={setSettings}
+          onSettings={setSettings}
+          language={language}
       />
 
       {preview !== null && <PreviewPanel source={preview} onClose={() => setPreview(null)} />}

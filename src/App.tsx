@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { isConfigured, supabase } from "./lib/supabase";
 import type { Chat, Profile } from "./lib/types";
@@ -16,6 +17,7 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [clearHistoryOpen, setClearHistoryOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(getSavedLanguage);
 
   useEffect(() => {
@@ -92,7 +94,6 @@ export default function App() {
   }
 
   async function deleteAllChats() {
-    if (!window.confirm(t(language).deleteHistoryConfirm)) return;
     const previous = chats;
     setChats([]);
     setActiveId(null);
@@ -101,6 +102,7 @@ export default function App() {
       setChats(previous);
       window.alert(t(language).deleteHistoryFailed);
     }
+    setClearHistoryOpen(false);
   }
 
   function changeLanguage(next: Language) {
@@ -126,7 +128,7 @@ export default function App() {
           setSidebarOpen(false);
         }}
         onDelete={deleteChat}
-        onDeleteAll={deleteAllChats}
+        onDeleteAll={() => setClearHistoryOpen(true)}
         onRename={renameChat}
         onSettings={() => setSettingsOpen(true)}
         language={language}
@@ -137,6 +139,7 @@ export default function App() {
           session={session}
           chat={activeChat}
           profile={profile}
+          language={language}
           onSidebarOpen={() => setSidebarOpen(true)}
           onChatCreated={(chat) => {
             setChats((cs) => [chat, ...cs]);
@@ -147,6 +150,16 @@ export default function App() {
       </main>
       {settingsOpen && profile && (
         <SettingsModal profile={profile} session={session} onClose={() => setSettingsOpen(false)} onSaved={setProfile} />
+      )}
+      {clearHistoryOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setClearHistoryOpen(false)}>
+          <div className="popover motion-popover w-full max-w-sm p-5" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-danger/10 text-danger"><Trash2 className="h-5 w-5" /></div>
+            <h2 className="text-base font-semibold text-white">{language === "en" ? "Clear chat history?" : "Buang semua sejarah chat?"}</h2>
+            <p className="mt-2 text-sm text-mist-400">{language === "en" ? "All conversations in this account will be permanently deleted." : "Semua perbualan dalam akaun ini akan dipadam secara kekal."}</p>
+            <div className="mt-5 flex justify-end gap-2"><button className="btn-ghost" onClick={() => setClearHistoryOpen(false)}>{language === "en" ? "Cancel" : "Batal"}</button><button className="btn bg-danger text-white hover:bg-danger/80" onClick={deleteAllChats}>{language === "en" ? "Clear history" : "Buang sejarah"}</button></div>
+          </div>
+        </div>
       )}
     </div>
   );

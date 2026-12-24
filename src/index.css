@@ -217,6 +217,15 @@
 .fade-up {
   animation: fade-up 0.35s ease-out both;
 }
+.motion-popover {
+  transform-origin: bottom center;
+  animation: popup-in 180ms cubic-bezier(.2,.8,.2,1) both;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(45 212 191 / 0.06);
+}
+@keyframes popup-in {
+  from { opacity: 0; transform: translateY(6px) scale(.97); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
 @keyframes scan {
   from { transform: translateY(-100%); }
   to { transform: translateY(400%); }

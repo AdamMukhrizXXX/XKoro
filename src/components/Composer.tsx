@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Check, ChevronDown, Gauge, Lightbulb, Settings2, Sparkles, Square, Wand2 } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Gauge, Globe2, Lightbulb, Settings2, Sparkles, Square, Wand2 } from "lucide-react";
 import { EFFORT_LABEL, FAST_MODELS, GLM, NEMOTRON, PRO_MODELS, SKILLS, type Effort, type Mode, type SubMode } from "../lib/models";
+import type { Language } from "../lib/i18n";
 
 export type RunSettings = {
   mode: Mode;
@@ -47,7 +48,7 @@ function Pop({ label, children, align = "left" }: { label: React.ReactNode; chil
         {label}
         <ChevronDown className="h-3.5 w-3.5 text-mist-500" />
       </button>
-      {open && <div role="menu" className={`popover absolute bottom-full z-50 mb-2 w-72 overflow-hidden p-1 ${align === "right" ? "right-0" : "left-0"}`}>{children(() => setOpen(false))}</div>}
+      {open && <div role="menu" className={`popover motion-popover absolute bottom-full z-50 mb-2 w-72 overflow-hidden p-1 ${align === "right" ? "right-0" : "left-0"}`}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
@@ -73,9 +74,10 @@ type Props = {
   settings: RunSettings;
   onSettings: (s: RunSettings) => void;
   onOpenSkills?: () => void;
+  language?: Language;
 };
 
-export default function Composer({ value, onChange, onSend, busy, onStop, settings: s, onSettings, onOpenSkills }: Props) {
+export default function Composer({ value, onChange, onSend, busy, onStop, settings: s, onSettings, onOpenSkills, language = "ms" }: Props) {
   const ta = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     const el = ta.current;
@@ -87,10 +89,10 @@ export default function Composer({ value, onChange, onSend, busy, onStop, settin
   const set = (p: Partial<RunSettings>) => onSettings({ ...s, ...p });
   const placeholder =
     s.mode === "pro"
-      ? "Terangkan laman atau ciri yang ingin dibina… (contoh: Laman tempahan klinik dengan Supabase Auth)"
+      ? language === "en" ? "Describe the website or feature to build… (e.g. clinic booking with Supabase Auth)" : language === "id" ? "Jelaskan situs atau fitur yang ingin dibuat…" : language === "zh" ? "描述要构建的网站或功能…" : language === "ko" ? "만들고 싶은 웹사이트나 기능을 설명하세요…" : language === "ja" ? "作りたいサイトや機能を説明してください…" : "Terangkan laman atau ciri yang ingin dibina… (contoh: Laman tempahan klinik dengan Supabase Auth)"
       : s.subMode === "thinking"
-        ? "Tanya soalan yang perlukan analisis mendalam…"
-        : "Tanya apa sahaja…";
+        ? language === "en" ? "Ask a question that needs deeper analysis…" : "Tanya soalan yang perlukan analisis mendalam…"
+        : language === "en" ? "Ask anything…" : "Tanya apa sahaja…";
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-ink-900 via-ink-900/95 to-transparent pt-8 pb-[max(env(safe-area-inset-bottom),12px)]">
@@ -176,6 +178,10 @@ export default function Composer({ value, onChange, onSend, busy, onStop, settin
                 )
               }
             </Pop>
+
+            {s.mode === "pro" && s.proModel === GLM && (
+              <span className="chip h-8 border-sky-400/30 text-sky-300"><Globe2 className="h-3 w-3" /> Web Search</span>
+            )}
 
             {s.mode === "pro" && s.proModel === GLM && (
               <Pop label={<span className="flex items-center gap-1"><Sparkles className="h-3 w-3" />Reasoning {EFFORT_LABEL[s.effort]}</span>}>
