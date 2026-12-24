@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Bot, Braces, Layers, ShieldCheck } from "lucide-react";
 import { isConfigured, supabase } from "../lib/supabase";
+import RobotBackdrop from "./RobotBackdrop";
 
 function GoogleMark() {
   return (
@@ -40,7 +41,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-full items-center justify-center overflow-hidden px-4 py-10">
-      <img src="/robot-bg.webp" alt="" className="robot-drift pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center]" />
+      <RobotBackdrop intensity="hero" className="absolute" />
       <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/20" aria-hidden="true" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent" aria-hidden="true" />
 

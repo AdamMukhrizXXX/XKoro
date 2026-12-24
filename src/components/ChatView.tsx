@@ -10,6 +10,7 @@ import Composer, { DEFAULT_SETTINGS, activeModel, type RunSettings } from "./Com
 import MessageItem from "./Message";
 import Welcome from "./Welcome";
 import PreviewPanel from "./PreviewPanel";
+import RobotBackdrop from "./RobotBackdrop";
 
 type Props = {
   session: Session;
@@ -266,12 +267,7 @@ export default function ChatView({ session, chat, profile, onSidebarOpen, onChat
 
   return (
     <div className="relative flex h-full min-h-0 flex-col">
-      <img
-        src="/robot-bg.webp"
-        alt=""
-        aria-hidden="true"
-        className={`robot-drift pointer-events-none fixed inset-0 -z-0 h-full w-full object-cover object-[75%_30%] transition-opacity duration-700 ${pro ? "opacity-[0.32]" : "opacity-[0.18]"}`}
-      />
+      <RobotBackdrop intensity={pro ? "hero" : "subtle"} className={`-z-0 transition-opacity duration-700 ${pro ? "opacity-[0.32]" : "opacity-[0.18]"}`} />
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-r from-ink-900 via-ink-900/70 to-ink-900/10" aria-hidden="true" />
 
       <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-ink-800/80 bg-ink-900/70 px-3 backdrop-blur sm:px-4">
