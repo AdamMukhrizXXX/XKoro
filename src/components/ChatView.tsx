@@ -65,6 +65,8 @@ export default function ChatView({ session, chat, profile, onSidebarOpen, onChat
     setSettings(settingsFrom(chat));
     setLive(null);
     setError(null);
+    stick.current = true;
+    scroller.current?.scrollTo({ top: 0 });
     if (!chat) {
       setMessages([]);
       return;

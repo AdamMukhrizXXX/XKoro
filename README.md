@@ -48,13 +48,24 @@ vercel.json               SPA rewrites untuk Vercel
    - GitHub: tambah Client ID/Secret daripada GitHub OAuth App.
    - Supabase → Authentication → URL Configuration: Site URL = URL Vercel, dan tambah `https://<domain-vercel>/**` serta `http://localhost:5173/**` dalam Redirect URLs.
 
-4. **Deploy**: `gh` → push ke `main`, Vercel (GitHub integration) auto-deploy. Atau secara manual: `pnpm build`, deploy folder `dist`.
+4. **Deploy**: push ke `main` pada repo `AdamMukhrizXXX/xkoro`; projek Vercel `xkoro` (`team_zsYAFdacprsn6otV7PuLNLP1`) sudah mempunyai env `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`. Setiap push akan auto-deploy (build: `pnpm build`, output: `dist`).
+
+## Status pengeluaran
+
+| Komponen | Lokasi |
+| --- | --- |
+| Backend + DB | Supabase `smpoeksananhmhcsmtfp` (Edge Function `chat`, v8, `verify_jwt: true`) |
+| Frontend | Vercel projek `xkoro` (ramalan domain `xkoro-adammukhrizxxxs-projects.vercel.app`), belum dikaitkan ke Git |
+| Repo | `AdamMukhrizXXX/xkoro` (perlu dicipta dahulu di GitHub, kerana token CLI tiada kebenaran `CreateRepository`) |
 
 ## Model free OpenRouter
 
-| Peranan | Model |
-| --- | --- |
-| Fast (lalai) | `google/gemma-4-31b-it:free` (+ 5 pilihan lain) |
-| Fast Thinking / Pro | `nvidia/nemotron-3.5-super-vl:free` |
-| Pro | `z-ai/glm-5.3:free` (reasoning low/high/max) |
-| Agen | Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B, Gemma 4 31B/26B, Particle-1, Flint v1.1, Intellect-4 |
+| Peranan | Model | Nota |
+| --- | --- | --- |
+| Fast (lalai) | `nvidia/nemotron-3.5-lightning:free` | Pilihan lain: Flint v1.1, Gemma 4 31B/26B, Nemotron 3 Nano Omni, Particle-1 |
+| Fast Thinking / Pro | `nvidia/nemotron-3.5-super-vl:free` | Reasoning dipaparkan secara langsung |
+| Pro (pilihan) | `z-ai/glm-5.3:free` | Reasoning wajib, effort low/high/max |
+| Ketua Projek | Nemotron 3.5 Lightning | Rancangan JSON |
+| 9 agen lain | Nemotron 3.5 Super VL, Gemma 4 31B/26B, Nemotron 3 Nano Omni, Flint v1.1 | Berlari selari |
+
+Setiap panggilan guna senarai `models` fallback (maksimum 3) supaya ralat 429 upstream tidak terus memutuskan jawapan. Mod Pro selesai sekitar 60–75 saat dalam ujian (termasuk pasukan agen).
