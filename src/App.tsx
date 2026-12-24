@@ -6,6 +6,7 @@ import LoginPage from "./components/LoginPage";
 import Sidebar from "./components/Sidebar";
 import ChatView from "./components/ChatView";
 import SettingsModal from "./components/SettingsModal";
+import { getSavedLanguage, type Language, t } from "./lib/i18n";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -15,6 +16,7 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [language, setLanguage] = useState<Language>(getSavedLanguage);
 
   useEffect(() => {
     if (!isConfigured) {
@@ -71,6 +73,7 @@ export default function App() {
 
   if (!session) return <LoginPage />;
 
+  const currentUserId = session.user.id;
   const activeChat = chats.find((c) => c.id === activeId) ?? null;
 
   async function deleteChat(id: string) {
@@ -86,6 +89,23 @@ export default function App() {
     if (!t) return;
     setChats((cs) => cs.map((c) => (c.id === id ? { ...c, title: t } : c)));
     await supabase.from("chats").update({ title: t }).eq("id", id);
+  }
+
+  async function deleteAllChats() {
+    if (!window.confirm(t(language).deleteHistoryConfirm)) return;
+    const previous = chats;
+    setChats([]);
+    setActiveId(null);
+    const { error } = await supabase.from("chats").delete().eq("user_id", currentUserId);
+    if (error) {
+      setChats(previous);
+      window.alert(t(language).deleteHistoryFailed);
+    }
+  }
+
+  function changeLanguage(next: Language) {
+    setLanguage(next);
+    window.localStorage.setItem("xkoro-language", next);
   }
 
   return (
@@ -106,8 +126,11 @@ export default function App() {
           setSidebarOpen(false);
         }}
         onDelete={deleteChat}
+        onDeleteAll={deleteAllChats}
         onRename={renameChat}
         onSettings={() => setSettingsOpen(true)}
+        language={language}
+        onLanguageChange={changeLanguage}
       />
       <main className="relative flex min-w-0 flex-1 flex-col">
         <ChatView
