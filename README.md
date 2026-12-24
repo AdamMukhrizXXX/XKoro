@@ -55,8 +55,10 @@ vercel.json               SPA rewrites untuk Vercel
 | Komponen | Lokasi |
 | --- | --- |
 | Backend + DB | Supabase `smpoeksananhmhcsmtfp` (Edge Function `chat`, v8, `verify_jwt: true`) |
-| Frontend | Vercel projek `xkoro` (ramalan domain `xkoro-adammukhrizxxxs-projects.vercel.app`), belum dikaitkan ke Git |
-| Repo | `AdamMukhrizXXX/xkoro` (perlu dicipta dahulu di GitHub, kerana token CLI tiada kebenaran `CreateRepository`) |
+| Frontend | https://xkoro.vercel.app (Vercel projek `xkoro`; deploy pertama daripada GitHub commit `dfeeddb`) |
+| Repo | https://github.com/AdamMukhrizXXX/xkoro (Private) |
+
+Untuk auto-deploy pada setiap push, pautkan repo dalam Vercel: Project `xkoro` → Settings → Git → Connect GitHub Repository → pilih `AdamMukhrizXXX/xkoro`, Production Branch `main`.
 
 ## Model free OpenRouter
 
