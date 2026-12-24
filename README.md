@@ -4,7 +4,7 @@ XKoro ialah aplikasi sembang AI dan pembina laman web. Frontend: React + Vite + 
 
 ## Ciri
 
-- **Log masuk Google & GitHub** melalui Supabase Auth sebelum masuk aplikasi.
+- **Log masuk Google** melalui Supabase Auth sebelum masuk aplikasi.
 - **Mod Fast**: *Fast* (model free lain, tanpa reasoning) dan *Thinking* (Nemotron 3.5 Super VL dengan proses fikir dipaparkan secara langsung).
 - **Mod Pro (AI Code Pakar)**: Thinking sahaja. Model: **Nemotron 3.5 Super VL** atau **GLM 5.3**. Untuk GLM, reasoning boleh dipilih **Low / High / Max**.
 - **Pasukan 10 agen** (Pro): Ketua Projek, Arkitek Sistem, Pereka UI/UX, Frontend, Backend, Pangkalan Data, Keselamatan, Prestasi & SEO, QA, Penulis Kandungan. Ketua Projek menghasilkan **Langkah kerja**, 9 agen lain bekerja secara selari, kemudian jurutera utama menulis kod.
@@ -45,7 +45,6 @@ vercel.json               SPA rewrites untuk Vercel
 
 3. **Aktifkan OAuth** dalam Supabase → Authentication → Providers:
    - Google: tambah Client ID/Secret daripada Google Cloud Console.
-   - GitHub: tambah Client ID/Secret daripada GitHub OAuth App.
    - Supabase → Authentication → URL Configuration: Site URL = URL Vercel, dan tambah `https://<domain-vercel>/**` serta `http://localhost:5173/**` dalam Redirect URLs.
 
 4. **Deploy**: push ke `main` pada repo `AdamMukhrizXXX/xkoro`; projek Vercel `xkoro` (`team_zsYAFdacprsn6otV7PuLNLP1`) sudah mempunyai env `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`. Setiap push akan auto-deploy (build: `pnpm build`, output: `dist`).
